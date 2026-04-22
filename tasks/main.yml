@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT-0
+---
+# tasks file for wordpress
+
+- name: Charger les variables spécifiques à l'OS
+  ansible.builtin.include_vars: "{{ ansible_os_family }}.yml"
+
+- name: Installer les paquets LAMP
+  ansible.builtin.import_tasks: install-packages.yml
+
+- name: Démarrer Apache et MariaDB
+  ansible.builtin.import_tasks: services.yml
+
+- name: Sécuriser MariaDB
+  ansible.builtin.import_tasks: mariadb-secure.yml
+
+- name: Créer la base et l'utilisateur WordPress
+  ansible.builtin.import_tasks: mariadb-wordpress.yml
+
+- name: Télécharger et installer WordPress
+  ansible.builtin.import_tasks: wordpress-download.yml
+
+- name: Configurer Apache pour WordPress
+  ansible.builtin.import_tasks: apache-vhost.yml

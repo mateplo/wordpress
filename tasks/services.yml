@@ -1,0 +1,76 @@
+---
+# Les conteneurs du lab n'ont pas systemd :
+# - Debian installe et initialise mariadb via les scripts post-install ;
+# - Rocky ne fait pas `mariadb-install-db` tant que systemd n'est pas là, donc on l'appelle explicitement avant de démarrer mysqld_safe.
+
+- name: Initialiser les tables système MariaDB (RedHat uniquement)
+  ansible.builtin.command: mariadb-install-db --user=mysql --datadir=/var/lib/mysql
+  args:
+    creates: /var/lib/mysql/mysql/user.frm
+  when: ansible_os_family == "RedHat"
+
+- name: Démarrer Apache (Debian)
+  ansible.builtin.service:
+    name: apache2
+    state: started
+  when: ansible_os_family == "Debian"
+
+- name: Vérifier si httpd tourne (RedHat)
+  ansible.builtin.shell:
+    cmd: "set -o pipefail && cat /proc/*/comm 2>/dev/null | grep -qx httpd"
+    executable: /bin/bash
+  register: wordpress_httpd_running
+  changed_when: false
+  failed_when: false
+  when: ansible_os_family == "RedHat"
+
+- name: Démarrer httpd en arrière-plan (RedHat)
+  ansible.builtin.shell: "nohup /usr/sbin/httpd >/var/log/httpd_start.log 2>&1 &"
+  changed_when: true
+  when:
+    - ansible_os_family == "RedHat"
+    - wordpress_httpd_running.rc != 0
+
+- name: Créer /run/php-fpm (normalement créé par systemd-tmpfiles)
+  ansible.builtin.file:
+    path: /run/php-fpm
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: ansible_os_family == "RedHat"
+
+- name: Vérifier si php-fpm tourne (RedHat)
+  ansible.builtin.shell:
+    cmd: "set -o pipefail && cat /proc/*/comm 2>/dev/null | grep -qx php-fpm"
+    executable: /bin/bash
+  register: wordpress_phpfpm_running
+  changed_when: false
+  failed_when: false
+  when: ansible_os_family == "RedHat"
+
+- name: Démarrer php-fpm en arrière-plan (RedHat, nécessaire car pas de systemd)
+  ansible.builtin.shell: "nohup /usr/sbin/php-fpm --nodaemonize >/var/log/php-fpm.log 2>&1 &"
+  changed_when: true
+  when:
+    - ansible_os_family == "RedHat"
+    - wordpress_phpfpm_running.rc != 0
+
+- name: Vérifier si MariaDB est réactif (mysqladmin ping)
+  ansible.builtin.command: mysqladmin ping
+  register: wordpress_mariadb_ping
+  changed_when: false
+  failed_when: false
+
+- name: Démarrer MariaDB en arrière-plan (mysqld_safe)
+  ansible.builtin.shell: "nohup mysqld_safe --datadir=/var/lib/mysql >/var/log/mysqld_safe.log 2>&1 &"
+  changed_when: true
+  when: wordpress_mariadb_ping.rc != 0
+
+- name: Attendre que MariaDB réponde
+  ansible.builtin.command: mysqladmin ping
+  register: wordpress_mariadb_ping_wait
+  until: wordpress_mariadb_ping_wait.rc == 0
+  retries: 30
+  delay: 1
+  changed_when: false

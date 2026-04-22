@@ -1,0 +1,28 @@
+galaxy_info:
+  role_name: wordpress
+  author: mateplo
+  description: >-
+    Déploie une stack LAMP complète (Apache, MariaDB, PHP) et installe
+    WordPress sur Ubuntu et Rocky Linux. Rôle idempotent, variabilisé,
+    avec handlers et boucles.
+  license: MIT
+  min_ansible_version: "2.9"
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: EL
+      versions:
+        - "9"
+
+  galaxy_tags:
+    - wordpress
+    - lamp
+    - apache
+    - mariadb
+    - php
+    - web
+
+dependencies: []

@@ -1,0 +1,36 @@
+---
+# Sécurisation MariaDB via la collection community.mysql.
+# `check_implicit_admin: true` fait qu'on tente d'abord une connexion sans
+# mot de passe (premier run fresh MariaDB), puis on retombe sur login_password
+# (runs suivants, root a déjà un mdp) — évite le chicken-and-egg classique.
+
+- name: Définir (ou mettre à jour) le mot de passe root MariaDB
+  community.mysql.mysql_user:
+    name: root
+    host: localhost
+    password: "{{ wordpress_db_root_password }}"
+    state: present
+    check_implicit_admin: true
+    login_user: root
+    login_password: "{{ wordpress_db_root_password }}"
+    login_unix_socket: "{{ wordpress_mariadb_socket }}"
+  no_log: true
+
+- name: Supprimer les utilisateurs anonymes
+  community.mysql.mysql_user:
+    name: ""
+    host_all: true
+    state: absent
+    login_user: root
+    login_password: "{{ wordpress_db_root_password }}"
+    login_unix_socket: "{{ wordpress_mariadb_socket }}"
+  no_log: true
+
+- name: Supprimer la base 'test'
+  community.mysql.mysql_db:
+    name: test
+    state: absent
+    login_user: root
+    login_password: "{{ wordpress_db_root_password }}"
+    login_unix_socket: "{{ wordpress_mariadb_socket }}"
+  no_log: true

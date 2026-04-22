@@ -1,0 +1,12 @@
+---
+- name: Mettre à jour le cache des paquets (Debian)
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  when: ansible_os_family == "Debian"
+
+- name: Installer les paquets LAMP + WordPress (boucle sur la liste OS-spécifique)
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ wordpress_packages }}"

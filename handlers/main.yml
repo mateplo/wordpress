@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: MIT-0
+---
+# handlers file for wordpress
+#
+- name: Redémarrer apache2 (Debian)
+  ansible.builtin.service:
+    name: "{{ wordpress_web_service }}"
+    state: restarted
+  listen: Redémarrer le serveur web
+  when: ansible_os_family == "Debian"
+
+- name: Recharger httpd (RedHat, sans systemd)
+  ansible.builtin.command: /usr/sbin/httpd -k graceful
+  changed_when: true
+  listen: Redémarrer le serveur web
+  when: ansible_os_family == "RedHat"

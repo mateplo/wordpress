@@ -1,0 +1,25 @@
+---
+# Création de la base + utilisateur WordPress via community.mysql.
+
+- name: Créer la base de données WordPress
+  community.mysql.mysql_db:
+    name: "{{ wordpress_db_name }}"
+    encoding: utf8mb4
+    collation: utf8mb4_unicode_ci
+    state: present
+    login_user: root
+    login_password: "{{ wordpress_db_root_password }}"
+    login_unix_socket: "{{ wordpress_mariadb_socket }}"
+  no_log: true
+
+- name: Créer l'utilisateur WordPress avec tous les droits sur sa base
+  community.mysql.mysql_user:
+    name: "{{ wordpress_db_user }}"
+    host: "{{ wordpress_db_host }}"
+    password: "{{ wordpress_db_password }}"
+    priv: "{{ wordpress_db_name }}.*:ALL"
+    state: present
+    login_user: root
+    login_password: "{{ wordpress_db_root_password }}"
+    login_unix_socket: "{{ wordpress_mariadb_socket }}"
+  no_log: true

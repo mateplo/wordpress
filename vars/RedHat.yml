@@ -1,0 +1,19 @@
+---
+wordpress_packages:
+  - httpd
+  - php
+  - php-mysqlnd
+  - mariadb-server
+  - python3-PyMySQL
+  - wget
+  - unzip
+
+wordpress_web_service: httpd
+wordpress_web_user: apache
+wordpress_web_group: apache
+
+wordpress_apache_vhost_path: /etc/httpd/conf.d/wordpress.conf
+wordpress_apache_log_dir: /var/log/httpd
+wordpress_apache_is_debian: false
+
+wordpress_mariadb_socket: /var/lib/mysql/mysql.sock

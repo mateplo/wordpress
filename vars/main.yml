@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT-0
+---
+# vars file for wordpress
+# Les variables OS-spécifiques sont chargées dynamiquement depuis
+# vars/Debian.yml ou vars/RedHat.yml par tasks/main.yml.

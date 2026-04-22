@@ -1,0 +1,44 @@
+---
+- name: Supprimer la page Apache par défaut (Debian)
+  ansible.builtin.file:
+    path: /var/www/html/index.html
+    state: absent
+  when: ansible_os_family == "Debian"
+
+- name: Télécharger l'archive WordPress
+  ansible.builtin.get_url:
+    url: "{{ wordpress_archive_url }}"
+    dest: "{{ wordpress_archive_tmp }}"
+    mode: "0644"
+
+- name: S'assurer que le dossier d'installation existe
+  ansible.builtin.file:
+    path: "{{ wordpress_install_dir }}"
+    state: directory
+    owner: "{{ wordpress_web_user }}"
+    group: "{{ wordpress_web_group }}"
+    mode: "0755"
+
+- name: Extraire WordPress (idempotent via creates)
+  ansible.builtin.unarchive:
+    src: "{{ wordpress_archive_tmp }}"
+    dest: "{{ wordpress_install_dir | dirname }}"
+    remote_src: true
+    creates: "{{ wordpress_install_dir }}/wp-settings.php"
+
+- name: Appliquer l'ownership WordPress (récursif, sans forcer les modes)
+  ansible.builtin.file:
+    path: "{{ wordpress_install_dir }}"
+    state: directory
+    owner: "{{ wordpress_web_user }}"
+    group: "{{ wordpress_web_group }}"
+    recurse: true
+
+- name: Déployer wp-config.php depuis le template
+  ansible.builtin.template:
+    src: wp-config.php.j2
+    dest: "{{ wordpress_install_dir }}/wp-config.php"
+    owner: "{{ wordpress_web_user }}"
+    group: "{{ wordpress_web_group }}"
+    mode: "0640"
+  notify: Redémarrer le serveur web

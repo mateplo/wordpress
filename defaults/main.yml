@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT-0
+---
+# defaults file for wordpress
+
+# MariaDB
+wordpress_db_root_password: "examplerootPW"
+wordpress_db_name: "wordpress"
+wordpress_db_user: "example"
+wordpress_db_password: "examplePW"
+wordpress_db_host: "localhost"
+
+# WordPress
+wordpress_install_dir: "/var/www/html/wordpress"
+wordpress_archive_url: "https://wordpress.org/latest.zip"
+wordpress_archive_tmp: "/tmp/wordpress-latest.zip"
+
+# Apache VirtualHost
+wordpress_server_admin: "admin@localhost"
+wordpress_vhost_port: 80
